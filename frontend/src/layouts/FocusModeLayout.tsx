@@ -1,35 +1,37 @@
 import type { Email } from "@/types/email";
+import EmailCard from "@/components/inbox-components/EmailCard";
+import ActionButton from "@/components/inbox-components/ActionButton";
+import WhyThisView from "@/components/inbox-components/WhyThisView";
 
 type FocusModeLayoutProps = {
   importantEmails: Email[];
-  summary?: string; // ✅ added to match Tambo schema
+  summary?: string;
 };
 
 export default function FocusModeLayout({
   importantEmails,
-  summary,
+  summary = "These emails need your immediate attention.",
 }: FocusModeLayoutProps) {
   return (
-    <main className="min-h-screen bg-zinc-50 p-10">
-      <h1 className="text-xl font-semibold">Focus Mode</h1>
+    <div className="flex flex-col gap-6 max-w-3xl mx-auto">
 
-      {summary && (
-        <p className="mt-2 max-w-xl text-sm text-zinc-600">
-          {summary}
-        </p>
-      )}
+      <WhyThisView reason={summary} />
 
-      <div className="mt-6 space-y-4">
-        {importantEmails.map((email) => (
-          <div
+      <div className="flex flex-col gap-4">
+        {importantEmails.slice(0, 5).map((email) => (
+          <EmailCard
             key={email.id}
-            className="rounded-lg bg-white p-4 shadow-sm"
-          >
-            <div className="font-medium">{email.subject}</div>
-            <div className="text-sm text-zinc-600">{email.from}</div>
-          </div>
+            sender={email.from}
+            subject={email.subject}
+            unread
+          />
         ))}
       </div>
-    </main>
+
+      <div className="pt-2">
+        <ActionButton label="Open most important email" />
+      </div>
+
+    </div>
   );
 }
